@@ -130,7 +130,7 @@ namespace PlcReadBench
             }
 
             var items = new List<string> { "接続先", "セッション数", "推定BPS (Mbps)", "デバイス/sec", "試行数 (全範囲の受信完了)", "通信時間/回 全平均 (ms)" };
-            items.AddRange(Summary.Percents.Select(p => $"通信時間/回 {p}%ile以内の平均 (ms)"));
+            items.AddRange(Summary.Percents.Select(p => $"通信時間/回 中央{p}%の平均 (ms)"));
             items.AddRange(Summary.Percents.Select(p => $"応答時間/RDS {p}%ile (ms)"));
             items.Add("NGカウント");
             foreach (string item in items)
@@ -244,8 +244,8 @@ namespace PlcReadBench
                 s.Completed.ToString("N0"),
                 Value(s.TrialMean, "F3"),
             };
-            values.AddRange(s.Trial.Select(p => Value(p.MeanWithin, "F3")));
-            values.AddRange(s.Request.Select(p => Value(p.Value, "F3")));
+            values.AddRange(s.TrialCentralMeans.Select(ms => Value(ms, "F3")));
+            values.AddRange(s.RequestPercentiles.Select(ms => Value(ms, "F3")));
             values.Add(s.NgCount.ToString("N0"));
             int column = _multi.Checked ? MultiColumn : SingleColumn;
             for (int i = 0; i < values.Count; i++)

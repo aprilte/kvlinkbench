@@ -15,13 +15,11 @@ namespace PlcReadBench
         public const int Endless = -1;
     }
 
-    internal readonly record struct PercentileStats(double Value, double MeanWithin);
-
     /// <summary>ある時点の集計。時間の単位はms。Trialは1試行、RequestはRDS 1件の時間</summary>
     internal sealed record Summary(
         long Attempts, long Completed, long NgCount, string LastNg, TimeSpan Elapsed,
         double BitsPerSecond, double DevicesPerSecond,
-        double TrialMean, PercentileStats[] Trial, PercentileStats[] Request)
+        double TrialMean, double[] TrialCentralMeans, double[] RequestPercentiles)
     {
         public static readonly int[] Percents = { 95, 97, 99 };
     }
@@ -192,17 +190,10 @@ namespace PlcReadBench
                     _attempts, _trialMs.Count, _ngCount, _lastNg, _elapsed.Elapsed,
                     seconds == 0 ? 0 : _bytes * 8 / seconds,
                     seconds == 0 ? 0 : _trialMs.Count * DmRange.TotalWords / seconds,
-                    _trialMs.Mean, Percentiles(_trialMs), Percentiles(_requestMs));
+                    _trialMs.Mean,
+                    Summary.Percents.Select(_trialMs.CentralMean).ToArray(),
+                    Summary.Percents.Select(_requestMs.Percentile).ToArray());
             }
-        }
-
-        private static PercentileStats[] Percentiles(TimeHistogram histogram)
-        {
-            return Summary.Percents.Select(p =>
-            {
-                var (value, meanWithin) = histogram.Percentile(p);
-                return new PercentileStats(value, meanWithin);
-            }).ToArray();
         }
     }
 }

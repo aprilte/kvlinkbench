@@ -31,17 +31,30 @@ namespace PlcReadBench
             Count++;
         }
 
+        /// <summary>パーセンタイル値(最近順位法)</summary>
+        public double Percentile(int percent)
+        {
+            return Count == 0 ? 0 : Fastest((Count * percent + 99) / 100).Last;
+        }
+
         /// <summary>
-        /// Value: パーセンタイル値(最近順位法)。
-        /// MeanWithin: 速い方からpercent%までのデータの平均(遅い側の残りを除いた平均)。
+        /// 中央値を中心としたpercent%のデータの平均。速い側と遅い側から、(100-percent)/2 %ずつ同じ件数を除く。
+        /// 除く件数の端数は切り捨てる。
         /// </summary>
-        public (double Value, double MeanWithin) Percentile(int percent)
+        public double CentralMean(int percent)
         {
             if (Count == 0)
             {
-                return (0, 0);
+                return 0;
             }
-            long rank = (Count * percent + 99) / 100;
+            long excluded = Count * (100 - percent) / 200;
+            double sum = Fastest(Count - excluded).Sum - (excluded == 0 ? 0 : Fastest(excluded).Sum);
+            return sum / (Count - 2 * excluded);
+        }
+
+        // 速い方からrank件(1以上)の合計と、rank件目の値
+        private (double Sum, double Last) Fastest(long rank)
+        {
             long below = 0;
             double sum = 0;
             int i = 0;
@@ -52,7 +65,7 @@ namespace PlcReadBench
                 i++;
             }
             double value = _sums[i] / _counts[i];
-            return (value, (sum + value * (rank - below)) / rank);
+            return (sum + value * (rank - below), value);
         }
     }
 }
