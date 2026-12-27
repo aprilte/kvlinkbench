@@ -244,13 +244,20 @@ namespace PlcReadBench
                 s.Completed.ToString("N0"),
                 Value(s.TrialMean, "F3"),
             };
-            values.AddRange(s.TrialCentralMeans.Select(ms => Value(ms, "F3")));
+            int centralRow = values.Count;
+            values.AddRange(s.TrialCentralMeans.Select(c => Value(c.Mean, "F3")));
             values.AddRange(s.RequestPercentiles.Select(ms => Value(ms, "F3")));
             values.Add(s.NgCount.ToString("N0"));
             int column = _multi.Checked ? MultiColumn : SingleColumn;
             for (int i = 0; i < values.Count; i++)
             {
                 _results[column, i].Value = values[i];
+            }
+            // 除いた試行がなく全平均と同じ値のときは、グレーで区別する
+            for (int i = 0; i < s.TrialCentralMeans.Length; i++)
+            {
+                bool sameAsMean = hasData && s.TrialCentralMeans[i].Excluded == 0;
+                _results[column, centralRow + i].Style.ForeColor = sameAsMean ? Color.DarkGray : Color.Empty;
             }
 
             bool endless = settings.Trials == BenchmarkSettings.Endless;

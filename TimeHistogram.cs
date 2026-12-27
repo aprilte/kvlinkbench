@@ -39,17 +39,17 @@ namespace PlcReadBench
 
         /// <summary>
         /// 中央値を中心としたpercent%のデータの平均。速い側と遅い側から、(100-percent)/2 %ずつ同じ件数を除く。
-        /// 除く件数の端数は切り捨てる。
+        /// 除く件数の端数は切り捨てる。Excludedは片側で除いた件数で、0なら全平均と同じ。
         /// </summary>
-        public double CentralMean(int percent)
+        public (double Mean, long Excluded) CentralMean(int percent)
         {
             if (Count == 0)
             {
-                return 0;
+                return (0, 0);
             }
             long excluded = Count * (100 - percent) / 200;
             double sum = Fastest(Count - excluded).Sum - (excluded == 0 ? 0 : Fastest(excluded).Sum);
-            return sum / (Count - 2 * excluded);
+            return (sum / (Count - 2 * excluded), excluded);
         }
 
         // 速い方からrank件(1以上)の合計と、rank件目の値

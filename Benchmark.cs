@@ -19,7 +19,7 @@ namespace PlcReadBench
     internal sealed record Summary(
         long Attempts, long Completed, long NgCount, string LastNg, TimeSpan Elapsed,
         double BitsPerSecond, double DevicesPerSecond,
-        double TrialMean, double[] TrialCentralMeans, double[] RequestPercentiles)
+        double TrialMean, (double Mean, long Excluded)[] TrialCentralMeans, double[] RequestPercentiles)
     {
         public static readonly int[] Percents = { 95, 97, 99 };
     }
